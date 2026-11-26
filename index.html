@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>代码圣诞树 🎄</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            overflow-x: hidden;
+        }
+        .tree { position: relative; }
+        .star {
+            position: relative;
+            z-index: 1;
+            width: 0;
+            height: 0;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-bottom: 50px solid #ffd700;
+            margin: 0 auto;
+            animation: twinkle 1s infinite alternate;
+        }
+        .star::after {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: -25px;
+            border-left: 25px solid transparent;
+            border-right: 25px solid transparent;
+            border-top: 50px solid #ffd700;
+        }
+        .leaves {
+            width: 0;
+            height: 0;
+            margin: -20px auto;
+            border-style: solid;
+            border-color: transparent transparent #228b22 transparent;
+        }
+        .leaves-1 { border-width: 0 60px 100px; }
+        .leaves-2 { border-width: 0 80px 120px; }
+        .leaves-3 { border-width: 0 100px 140px; }
+        .trunk {
+            position: relative;
+            z-index: -1;
+            width: 30px;
+            height: 60px;
+            background: #8b4513;
+            margin: 0 auto;
+        }
+        .tree { isolation: isolate; }
+        .decorations { position: absolute; inset: 0; }
+        .ball {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            margin: -10px;
+            border-radius: 50%;
+            transform-origin: 50% -5px;
+            animation: swing 2s infinite alternate ease-in-out;
+        }
+        @keyframes twinkle { from { opacity: 0.7; } to { opacity: 1; } }
+        @keyframes swing { from { transform: rotate(-5deg); } to { transform: rotate(5deg); } }
+        .snow {
+            position: fixed;
+            top: -1.5em;
+            color: #fff;
+            font-size: 20px;
+            pointer-events: none;
+            animation: fall linear forwards;
+        }
+        @keyframes fall { to { transform: translateY(calc(100vh + 2em)); } }
+        h1 {
+            color: #ff4500;
+            margin-top: 30px;
+            font-family: Arial, sans-serif;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .ball, .star { animation: none; }
+            .snow { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="tree" role="img" aria-label="一棵挂着彩球、顶着金色星星的圣诞树">
+        <div class="star"></div>
+        <div class="leaves leaves-1"></div>
+        <div class="leaves leaves-2"></div>
+        <div class="leaves leaves-3"></div>
+        <div class="trunk"></div>
+        <div class="decorations"></div>
+    </div>
+    <h1 lang="en">Merry Christmas!</h1>
+    <script>
+        const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff'];
+        const decorations = document.querySelector('.decorations');
+        const layers = document.querySelectorAll('.leaves');
+
+        // 每一层的坐标分别表示相对中心的横向偏移及距层顶的高度。
+        const positions = [
+            [[-16, 74], [18, 87]],
+            [[0, 51], [-35, 91], [38, 99]],
+            [[-15, 67], [45, 108], [-54, 119]]
+        ];
+        layers.forEach((layer, index) => {
+            for (const [x, y] of positions[index]) {
+                const ball = document.createElement('div');
+                ball.className = 'ball';
+                ball.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                ball.style.left = `calc(50% + ${x}px)`;
+                ball.style.top = `${layer.offsetTop + y}px`;
+                ball.style.animationDelay = `${-Math.random() * 2}s`;
+                decorations.appendChild(ball);
+            }
+        });
+
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        function createSnow() {
+            if (reducedMotion.matches || document.hidden) return;
+            const snow = document.createElement('div');
+            snow.className = 'snow';
+            snow.textContent = '❄';
+            snow.setAttribute('aria-hidden', 'true');
+            snow.style.left = `${Math.random() * 100}vw`;
+            const seconds = 5 + Math.random() * 5;
+            snow.style.animationDuration = `${seconds}s`;
+            document.body.appendChild(snow);
+            setTimeout(() => snow.remove(), seconds * 1000);
+        }
+        createSnow();
+        setInterval(createSnow, 300);
+    </script>
+</body>
+</html>
